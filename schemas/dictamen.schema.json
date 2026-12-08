@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sangonzag/equipo-auditoria-sector-publico/schemas/dictamen.schema.json",
+  "title": "Dictamen de Auditoría Independiente",
+  "type": "object",
+  "required": [
+    "tipo_auditoria",
+    "fase_proyecto",
+    "veredicto",
+    "resumen_ejecutivo",
+    "conteo_severidades",
+    "hallazgos",
+    "no_verificado",
+    "tareas_sugeridas_fuera_de_alcance"
+  ],
+  "properties": {
+    "tipo_auditoria": {
+      "type": "string",
+      "enum": ["LINEA_BASE", "PULL_REQUEST", "CIERRE_FASE"]
+    },
+    "referencia": {
+      "type": "string",
+      "description": "Número de PR, rama, commit o nombre de la fase auditada."
+    },
+    "fase_proyecto": {
+      "type": "string",
+      "description": "Fase vigente del proyecto (ej. F0, F1, F2, F3) usada para calibrar severidades."
+    },
+    "ronda": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Número de ronda de auditoría sobre el mismo PR."
+    },
+    "veredicto": {
+      "type": "string",
+      "enum": ["APROBADO", "APROBADO CON OBSERVACIONES", "CAMBIOS REQUERIDOS"]
+    },
+    "etiqueta_sugerida": {
+      "type": "string",
+      "enum": [
+        "auditoria: aprobada",
+        "auditoria: cambios-requeridos",
+        "auditoria: escalar-pm"
+      ]
+    },
+    "resumen_ejecutivo": {
+      "type": "string",
+      "description": "Síntesis clara en español (3 a 6 líneas) orientada al Project Manager y al Tech Lead."
+    },
+    "conteo_severidades": {
+      "type": "object",
+      "required": ["BLOQUEANTE", "CRITICO", "MAYOR", "MENOR", "OBSERVACION"],
+      "properties": {
+        "BLOQUEANTE": { "type": "integer", "minimum": 0 },
+        "CRITICO": { "type": "integer", "minimum": 0 },
+        "MAYOR": { "type": "integer", "minimum": 0 },
+        "MENOR": { "type": "integer", "minimum": 0 },
+        "OBSERVACION": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "hallazgos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "categoria",
+          "severidad",
+          "alcance",
+          "norma_referencia",
+          "ubicacion",
+          "titulo",
+          "problema",
+          "impacto",
+          "criterio_aceptacion"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^AUD-(TI|POT|JUR)-[0-9]{3}$"
+          },
+          "categoria": {
+            "type": "string",
+            "enum": ["TI-SEGURIDAD", "POT-SIG", "JURIDICO"]
+          },
+          "severidad": {
+            "type": "string",
+            "enum": ["BLOQUEANTE", "CRITICO", "MAYOR", "MENOR", "OBSERVACION"]
+          },
+          "alcance": {
+            "type": "string",
+            "enum": ["EN_ALCANCE_PR", "FUERA_DE_ALCANCE_PR", "LINEA_BASE"]
+          },
+          "fase_exigible": {
+            "type": "string",
+            "description": "Fase en la que el control es obligatorio (ej. F0, F1, F2, F3)."
+          },
+          "norma_referencia": {
+            "type": "string",
+            "description": "Ley, decreto, resolución o estándar técnico (ej. Decreto 1232/2020, OWASP A01)."
+          },
+          "ubicacion": {
+            "type": "string",
+            "description": "Archivo y línea(s) o recurso auditado."
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "problema": {
+            "type": "string"
+          },
+          "impacto": {
+            "type": "string"
+          },
+          "criterio_aceptacion": {
+            "type": "string",
+            "description": "Condición objetiva y comprobable para cerrar el hallazgo."
+          }
+        }
+      }
+    },
+    "no_verificado": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Controles o pruebas que no pudieron comprobarse desde el repositorio."
+    },
+    "tareas_sugeridas_fuera_de_alcance": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Hallazgos preexistentes o de fases futuras sugeridos como tareas para el PM/Tech Lead."
+    }
+  }
+}
