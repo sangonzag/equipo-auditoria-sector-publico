@@ -34,9 +34,14 @@ Política de Gobierno Digital de Colombia.
   secretos al arranque, cookies `HttpOnly`/`SameSite`/`Secure`, expiración adecuada, revocación y
   protección frente a fuerza bruta (*rate limiting* / bloqueo progresivo).
 - **Manejo seguro de archivos y entradas:** validación estricta de esquemas en servidor, prevención
-  de *path traversal*, verificación de tipo real de archivo (no confiar solo en extensión o
-  `Content-Type`), límites de tamaño, cabeceras de descarga seguras (`Content-Disposition`,
-  `X-Content-Type-Options: nosniff`) y prevención de inyección (SQL, comandos, fórmulas Excel/CSV).
+  de *path traversal*, verificación de lista blanca MIME y *magic bytes* (no confiar solo en
+  extensión o `Content-Type`), prohibición de servir `image/svg+xml` o HTML en línea (restringir
+  `inline` a PDF/imágenes raster con `Content-Security-Policy: sandbox` y `Cache-Control: private,
+  no-store`), límites de tamaño por *streaming*, validación de protocolo `http(s)://` en enlaces
+  externos, cabeceras de descarga seguras (`Content-Disposition`, `X-Content-Type-Options: nosniff`)
+  y prevención de inyección (SQL, comandos y, cuando exista exportación a CSV, neutralización de
+  fórmulas; en `.xlsx` nativo con celdas tipadas como texto no alterar el dato visible salvo riesgo
+  real de evaluación).
 - **Bitácora y trazabilidad:** comprueba que toda operación sensible (autenticación, fallos de
   acceso, creación, edición, aprobación, eliminación, exportación y descarga de soportes) quede
   registrada de forma atómica o *fail-closed* (sin entregar información si falla el registro) y sin

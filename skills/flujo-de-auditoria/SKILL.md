@@ -24,40 +24,53 @@ El módulo de **Camila** se activa siempre que el proyecto corresponda a ordenam
 (POT, PBOT, EOT o Expediente Municipal). En otros sistemas del sector público puede omitirse o
 reemplazarse por un auditor funcional del dominio correspondiente.
 
-## 2. Tres modalidades de auditoría
+## 2. Cuatro modalidades de auditoría
 
 ### Modalidad A: Auditoría #0 (Línea Base)
 Se ejecuta una vez al iniciar la auditoría sobre un proyecto ya avanzado:
 1. Lee el contexto del proyecto (`CLAUDE.md`, `AUDIT_CONTEXT.md` si existe, `CAMBIOS.md`, esquema de
    datos, documentación de infraestructura y CI).
 2. Lanza en paralelo a los auditores especializados sobre el estado actual del repositorio (usa
-   `workflows/auditoria_linea_base.py`).
+   `workflows/auditoria_linea_base.py` con `tipo_auditoria="LINEA_BASE"`).
 3. Consolida, elimina duplicados y separa claramente:
    - **Hallazgos vigentes para la fase actual** (priorizados para remediación).
    - **Brechas ya cubiertas por tareas abiertas** (no las dupliques; solo referencia si aplica).
    - **Deuda o controles exigibles en fases futuras** (registrados como `OBSERVACION` con fase objetivo).
-4. Entrega el informe maestro al Project Manager para su registro en el repositorio de gestión.
+4. Entrega el informe maestro como texto/archivo al Project Manager para su resguardo en el
+   repositorio de gestión (el auditor no escribe en ese repositorio).
 
 ### Modalidad B: Auditoría incremental de Pull Request (Paso 5b)
-Se ubica después de la revisión interna de QA del equipo de desarrollo y antes del *merge* del PM:
+Se ubica después de la revisión interna de QA del equipo de desarrollo y antes del *merge* del PM.
+Es **bloqueante únicamente para PRs de riesgo** (los que llevan en `CAMBIOS.md` marcas como
+`[Seguridad]`, `[Base]` o `[Infraestructura]`) y opcional para cambios menores de texto o documentación:
 1. Verifica que el PR esté abierto contra la rama principal y revisa su descripción, criterios de
    aceptación y veredicto de QA interno (si existe).
 2. Evalúa el *diff* completo junto con los archivos de contexto que toque (permisos, bitácora,
    esquema, migraciones, documentación, scripts).
 3. Lanza en paralelo a los auditores que apliquen al cambio (usa `workflows/auditar_pr.py`).
 4. Consolida y emite el dictamen conforme a `schemas/dictamen.schema.json`.
-5. Publica el comentario de revisión en el PR (cuando el PM o la automatización lo indique) y
-   actualiza las etiquetas acordadas:
-   - `auditoria: pendiente` -> quitar al terminar.
-   - `auditoria: aprobada` -> si el veredicto es `APROBADO` o `APROBADO CON OBSERVACIONES`.
-   - `auditoria: cambios-requeridos` -> si el veredicto es `CAMBIOS REQUERIDOS`.
-   - `auditoria: escalar-pm` -> si tras **2 o 3 rondas** de corrección en el mismo PR persiste un
-     hallazgo `BLOQUEANTE` o `CRITICO` (regla anti-bucle infinito).
+5. Entrega el dictamen al Project Manager (en modo bajo demanda de solo lectura; o lo publica si el
+   PM habilitó token limitado a PRs) recomendando las etiquetas exclusivas de PR:
+   - Quitar `auditoria: pendiente` al terminar.
+   - Poner `auditoria: aprobada` si el veredicto es `APROBADO` o `APROBADO CON OBSERVACIONES`.
+   - Poner `auditoria: cambios-requeridos` si el veredicto es `CAMBIOS REQUERIDOS`.
+   - **Sin rondas automáticas:** cada nueva ronda tras correcciones la dispara explícitamente el
+     Project Manager (un PR en `auditoria: cambios-requeridos` espera siempre su decisión).
+   - **Sin creación automática de issues:** el auditor nunca abre issues ni toca etiquetas de etapa,
+     fase o responsable; solo propone hallazgos fuera de alcance en el dictamen.
 
-### Modalidad C: Auditoría de cierre de fase o pre-release
-Antes de dar por cerrada una fase del plan o promover un cambio mayor a producción:
-- Revisa el conjunto acumulado desde el último hito, migraciones, respaldos probados, consistencia
-  de la documentación técnica y cumplimiento de los criterios de salida de la fase.
+### Modalidad C: Revisión temprana de diseño (previa a migraciones complejas)
+Antes de codificar una migración de esquema de alto impacto (por ejemplo, reglas de negocio críticas
+o cambios estructurales de integridad), el Tech Lead puede someter el **plan técnico** a una revisión
+rápida de Sofía y el auditor del dominio correspondiente para evitar retrabajo en la migración.
+
+### Modalidad D: Auditoría de verificación / cierre de fase (`VERIFICACION` o `CIERRE_FASE`)
+Antes de levantar un veredicto `CAMBIOS REQUERIDOS` de línea base, habilitar un nuevo grupo de
+usuarios o cerrar una fase del plan:
+- Revisa sobre el commit consolidado de `main` el cierre efectivo de todos los hallazgos de la puerta
+  acordada, las pruebas de regresión en verde, los riesgos aceptados documentados y los criterios de
+  salida de la fase (usa `workflows/auditoria_linea_base.py` con `tipo_auditoria="VERIFICACION"` o
+  `"CIERRE_FASE"`).
 
 ## 3. Reglas de consolidación (Sofía)
 

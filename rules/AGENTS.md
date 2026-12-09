@@ -22,9 +22,15 @@ existe, `CAMBIOS.md` y el plan por fases disponible):
   (por ejemplo, portal externo público, 2FA o migración a PostgreSQL cuando el proyecto sigue en fase
   interna cerrada), regístralo como `OBSERVACION` o `MENOR` indicando la fase en que pasará a ser
   exigible, **sin bloquear el PR actual**.
+- **No dupliques deuda con issue abierto ni riesgos aceptados:** una brecha que ya tiene issue
+  abierto en el tablero no bloquea PRs ajenos a ella (solo bloquea si el PR la agrava o introduce
+  una nueva instancia del mismo problema). Los riesgos aceptados explícitamente por el Project
+  Manager para una fase se registran con su fecha de reevaluación en la fase siguiente sin bloquear
+  la fase actual.
 - **Sí son siempre exigibles en cualquier fase:** mínimo privilegio y verificación en servidor,
   protección de secretos y privacidad en el repositorio, integridad de datos/migraciones, trazabilidad
-  en bitácora y coherencia con las reglas no negociables declaradas por el proyecto.
+  en bitácora y coherencia con las reglas no negociables declaradas por el proyecto (`CLAUDE.md`,
+  `CAMBIOS.md` y documentación técnica de infraestructura cuando corresponda).
 
 ## 3. Escala de severidad y reglas de dictamen
 

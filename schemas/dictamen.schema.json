@@ -16,7 +16,7 @@
   "properties": {
     "tipo_auditoria": {
       "type": "string",
-      "enum": ["LINEA_BASE", "PULL_REQUEST", "CIERRE_FASE"]
+      "enum": ["LINEA_BASE", "PULL_REQUEST", "VERIFICACION", "CIERRE_FASE"]
     },
     "referencia": {
       "type": "string",
@@ -39,8 +39,7 @@
       "type": "string",
       "enum": [
         "auditoria: aprobada",
-        "auditoria: cambios-requeridos",
-        "auditoria: escalar-pm"
+        "auditoria: cambios-requeridos"
       ]
     },
     "resumen_ejecutivo": {

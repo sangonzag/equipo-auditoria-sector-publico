@@ -49,10 +49,14 @@ salidas sirvan como soporte real del **Expediente Municipal** y de futuras revis
     soportes oficiales del Expediente Municipal.
 - **Rigurosidad en cálculos e indicadores:**
   - Comprueba que los porcentajes de avance físico y presupuestal no se distorsionen (por ejemplo,
-    valores negativos, mayores al 100 % sin regla explícita, divisiones por cero, sumas duplicadas
-    entre fuentes de financiación o mezcla de pesos y millones de pesos).
-  - Verifica coherencia entre el avance acumulado en un ítem y el histórico de reportes por vigencia
-    y periodo (`T1..T4`, `S1`, `S2`, `ANUAL`).
+    valores negativos, mayores al 100 % sin regla explícita, divisiones por cero ante apropiación
+    igual a cero, sumas duplicadas entre fuentes de financiación o mezcla de pesos y millones de
+    pesos).
+  - Verifica coherencia entre el avance acumulado en un ítem, los cumplimientos acreditados por acto
+    administrativo previo y el histórico de reportes por vigencia y periodo (`T1..T4`, `S1`, `S2`,
+    `ANUAL`), impidiendo mezclar granularidades solapadas en la misma vigencia y asegurando que los
+    montos programados declaren su horizonte (`PLAZO_PBOT`, `ANUAL` o `PERIODO`) sin multiplicarse
+    al agregarse entre vistas y exportaciones.
 - **Trazabilidad normativa del acuerdo municipal:**
   - Cada mandato, proyecto o instrumento debe mantener referencia verificable a los artículos del
     acuerdo vigente y a actos administrativos modificatorios o reglamentarios posteriores.

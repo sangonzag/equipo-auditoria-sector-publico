@@ -1,17 +1,17 @@
 """Workflow de Auditoría Incremental de Pull Request (Paso 5b).
 
-Inspecciona el PR de GitHub (metadatos, diff y contexto relevante), lanza en
-paralelo a los auditores especializados y consolida con Sofía un dictamen listo
-para publicarse como Review en el PR (Markdown + bloque JSON estructurado).
+Inspecciona en solo lectura el PR de GitHub (metadatos, diff y contexto
+relevante), lanza en paralelo a los auditores especializados y consolida con
+Sofía un dictamen listo para que el Project Manager lo publique en el PR
+(Markdown + bloque JSON estructurado).
 
 Args esperados:
 - pr_number (int | str): Número del Pull Request en GitHub (obligatorio).
 - repo (str): Repositorio en formato "owner/repo" (opcional si se ejecuta dentro del clone).
 - fase_proyecto (str): Fase actual del proyecto (ej. "F0", "F1"). Default: "No especificada".
 - incluir_pot (bool): Activa el módulo de auditoría POT/SIG (Camila). Default: True.
-- ronda (int): Número de ronda de auditoría sobre este PR. Default: 1.
-- max_rondas (int): Rondas máximas antes de recomendar escalar al PM. Default: 2.
-- contexto_extra (str): Notas adicionales del PM.
+- ronda (int): Número de ronda disparada por el Project Manager sobre este PR. Default: 1.
+- contexto_extra (str): Notas adicionales del PM (ej. tareas abiertas o riesgos aceptados).
 """
 
 import json
@@ -24,7 +24,6 @@ repo = args.get("repo", "")
 fase_proyecto = args.get("fase_proyecto", "No especificada (leer CLAUDE.md del repo)")
 incluir_pot = bool(args.get("incluir_pot", True))
 ronda = int(args.get("ronda", 1))
-max_rondas = int(args.get("max_rondas", 2))
 contexto_extra = args.get("contexto_extra", "")
 repo_flag = f"-R {repo}" if repo else ""
 
@@ -119,7 +118,6 @@ DICTAMEN_PR_SCHEMA = {
             "enum": [
                 "auditoria: aprobada",
                 "auditoria: cambios-requeridos",
-                "auditoria: escalar-pm",
             ],
         },
         "resumen_ejecutivo": {"type": "string"},
@@ -157,7 +155,7 @@ log(f"PR #{pr_number}: {pr_ctx['titulo']} ({len(pr_ctx['archivos_modificados'])}
 base_pr_instructions = f"""
 REGLAS ESTRICTAS:
 - Trabaja en SOLO LECTURA. No modifiques ningún archivo.
-- Audita específicamente los cambios del PR #{pr_number} (ronda {ronda}/{max_rondas}) en contexto con CLAUDE.md y los archivos afectados.
+- Audita específicamente los cambios del PR #{pr_number} (ronda {ronda}) en contexto con CLAUDE.md y los archivos afectados.
 - Fase vigente: {fase_proyecto}. Calibra severidades a esta fase.
 - Marca cada hallazgo como EN_ALCANCE_PR si lo introduce o agrava este PR, o FUERA_DE_ALCANCE_PR si es deuda preexistente.
 - No repitas chequeos básicos de lint/formato ya cubiertos por CI o QA interno; enfócate en criterios de auditoría de segunda línea.
@@ -217,17 +215,17 @@ resultados = await parallel(
 phase(f"Consolidación de dictamen (Sofía · PR #{pr_number})")
 dictamen = await agent(
     f"""Actúa como Sofía, Coordinadora de Auditoría (habilidad flujo-de-auditoria).
-Consolida los hallazgos del PR #{pr_number} (ronda {ronda} de máximo {max_rondas}, fase {fase_proyecto}).
+Consolida los hallazgos del PR #{pr_number} (ronda {ronda}, fase {fase_proyecto}).
 
 Reglas:
 1. Deduplica hallazgos repetidos.
 2. Solo hallazgos EN_ALCANCE_PR con severidad BLOQUEANTE o CRITICO producen CAMBIOS REQUERIDOS.
    Hallazgos FUERA_DE_ALCANCE_PR pasan a tareas_sugeridas_fuera_de_alcance (salvo vulnerabilidad crítica agravada por el PR).
-3. Etiqueta sugerida:
+   La deuda con issue abierto no bloquea PRs ajenos salvo que el PR la agrave o cree una nueva instancia.
+3. Etiqueta sugerida (solo para PRs; el PM decide cuándo disparar una nueva ronda):
    - Si veredicto es APROBADO o APROBADO CON OBSERVACIONES -> "auditoria: aprobada"
-   - Si veredicto es CAMBIOS REQUERIDOS y ronda < {max_rondas} -> "auditoria: cambios-requeridos"
-   - Si veredicto es CAMBIOS REQUERIDOS y ronda >= {max_rondas} -> "auditoria: escalar-pm"
-4. En comentario_pr_markdown genera un comentario limpio listo para publicar en GitHub con:
+   - Si veredicto es CAMBIOS REQUERIDOS -> "auditoria: cambios-requeridos"
+4. En comentario_pr_markdown genera un comentario breve listo para que el PM publique en GitHub con:
    - Encabezado con Veredicto, Fase y Ronda
    - Resumen ejecutivo breve
    - Tabla de hallazgos (si hay)

@@ -65,29 +65,41 @@ Clona o registra el plugin en `.agents/plugins/equipo-auditoria-sector-publico` 
 
 ## Cómo se integra con el equipo de desarrollo
 
-En un flujo con revisión interna de QA y Seguridad (como `equipo-dev-sector-publico`):
+En un flujo con revisión interna de QA y Seguridad (como `equipo-dev-sector-publico`), la auditoría
+opera bajo **mínimo privilegio** (solo lectura, bajo demanda, sin claves de API en el CI del
+repositorio auditado):
 
 1. Desarrollo abre el **Pull Request** contra `main` una vez supera su revisión interna de QA.
-2. El Project Manager (o la automatización) agrega la etiqueta `auditoria: pendiente` al PR.
-3. El equipo auditor ejecuta `workflows/auditar_pr.py` (en paralelo: Andrés, Camila y Ricardo;
-   consolidación por Sofía).
-4. Se publica el dictamen en el PR con resumen en Markdown y bloque JSON estructurado
-   (`schemas/dictamen.schema.json`), actualizando la etiqueta a `auditoria: aprobada` o
-   `auditoria: cambios-requeridos`.
-5. Si hay hallazgos bloqueantes, el Tech Lead del equipo de desarrollo asigna las correcciones y se
-   re-audita (máximo 2–3 rondas automáticas antes de marcar `auditoria: escalar-pm`).
-6. El **Project Manager** conserva siempre la decisión final de *merge*.
+2. Para PRs de riesgo (los que llevan en `CAMBIOS.md` marcas como `[Seguridad]`, `[Base]` o
+   `[Infraestructura]`), el Project Manager marca el PR con la etiqueta `auditoria: pendiente`
+   *(las etiquetas `auditoria: …` se usan únicamente en PRs, nunca en issues)*.
+3. El equipo auditor ejecuta `workflows/auditar_pr.py` en **solo lectura** (en paralelo: Andrés,
+   Camila y Ricardo; consolidación por Sofía) y entrega el dictamen en Markdown + JSON estructurado
+   (`schemas/dictamen.schema.json`).
+4. El Project Manager revisa el dictamen, lo publica en el PR (o autoriza su publicación) y actualiza
+   la etiqueta a `auditoria: aprobada` o `auditoria: cambios-requeridos`.
+5. Si hay hallazgos bloqueantes, el Tech Lead asigna las correcciones; **cada nueva ronda de
+   auditoría la dispara el Project Manager** (sin bucles automáticos entre agentes).
+6. El **Project Manager** conserva siempre la decisión final de *merge*, los despliegues y el
+   resguardo de informes extensos en el repositorio de gestión.
+
+Además del control puntual en PRs de riesgo, el protocolo contempla **auditorías de línea base
+(`LINEA_BASE`)**, **auditorías de verificación (`VERIFICACION`)** antes de habilitar una nueva fase
+y **revisiones tempranas de diseño** previas a migraciones de esquema complejas.
 
 ## Uso de los workflows
 
 Desde Antigravity CLI (`agy`), parado en el repositorio que vas a auditar:
 
-- **Auditoría #0 (Línea Base):** pide al agente ejecutar `workflows/auditoria_linea_base.py` pasando
-  en `Args` la fase actual del proyecto y si aplica el módulo territorial (`incluir_pot: true`).
+- **Auditoría #0 (Línea Base) o Auditoría de Verificación / Cierre de Fase:** pide al agente ejecutar
+  `workflows/auditoria_linea_base.py` pasando en `Args` `tipo_auditoria` (`LINEA_BASE`, `VERIFICACION`
+  o `CIERRE_FASE`), la fase actual del proyecto y si aplica el módulo territorial (`incluir_pot: true`).
 - **Auditoría de Pull Request:** pide al agente ejecutar `workflows/auditar_pr.py` pasando en `Args`
   el número del PR (`pr_number`) y la fase actual del proyecto.
-- **Vigilancia automática local:** puedes usar `/schedule` en Antigravity para revisar periódicamente
-  PRs abiertos con etiqueta `auditoria: pendiente` vía `gh pr list` y correr `auditar_pr.py`.
+- **Publicación opcional en una segunda etapa:** una vez calibrado el criterio, si el PM desea
+  automatizar los comentarios y etiquetas de PR, puede usar un *fine-grained token* con vencimiento
+  corto limitado exclusivamente al repositorio auditado (`Contents: read`, `Metadata: read`,
+  `Pull requests: read and write`), nunca con `Contents: write` ni acceso al repositorio de gestión.
 
 ## Licencia
 

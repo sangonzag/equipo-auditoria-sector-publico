@@ -30,6 +30,8 @@ Listar decisiones ya aprobadas por el Project Manager para evitar falsos positiv
 
 ## 4. Convenciones de GitHub para Auditoría
 
-- **Etiquetas de auditoría:** `auditoria: pendiente`, `auditoria: aprobada`, `auditoria: cambios-requeridos`, `auditoria: escalar-pm`
-- **Rondas automáticas máximas por PR:** `2`
-- **Destino de informes extensos:** *(ruta o repositorio de gestión definido por el PM)*
+- **Modo operativo:** bajo demanda en solo lectura (el PM publica dictámenes y dispara nuevas rondas)
+- **PRs con auditoría bloqueante (Paso 5b):** PRs con marca `[Seguridad]`, `[Base]` o `[Infraestructura]` en `CAMBIOS.md`
+- **Etiquetas de auditoría (solo en PRs):** `auditoria: pendiente`, `auditoria: aprobada`, `auditoria: cambios-requeridos`
+- **Creación de issues:** el auditor solo propone hallazgos fuera de alcance; el Tech Lead y el PM deciden apertura e IDs
+- **Destino de informes extensos:** *(ruta en el repositorio de gestión; cargados por el PM)*

@@ -1,4 +1,4 @@
-"""Workflow de Auditoría #0 (Línea Base) o Cierre de Fase.
+"""Workflow de Auditoría #0 (Línea Base), Verificación de Puerta o Cierre de Fase.
 
 Ejecuta en paralelo a los auditores especializados (Andrés · TI/Seguridad,
 Camila · POT/SIG cuando aplica, y Ricardo · Jurídico) y consolida el dictamen
@@ -7,8 +7,8 @@ final con Sofía (Coordinadora de Auditoría).
 Args esperados (opcionales):
 - fase_proyecto (str): Fase actual del proyecto (ej. "F0", "F1"). Default: "No especificada (leer del repo)".
 - incluir_pot (bool): Activa el módulo de auditoría POT/SIG (Camila). Default: True.
-- tipo_auditoria (str): "LINEA_BASE" o "CIERRE_FASE". Default: "LINEA_BASE".
-- contexto_extra (str): Notas adicionales del Project Manager (ej. tareas abiertas a no duplicar).
+- tipo_auditoria (str): "LINEA_BASE", "VERIFICACION" o "CIERRE_FASE". Default: "LINEA_BASE".
+- contexto_extra (str): Notas adicionales del Project Manager (ej. tareas abiertas, hallazgos previos a verificar o riesgos aceptados).
 """
 
 import json
